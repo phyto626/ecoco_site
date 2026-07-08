@@ -108,7 +108,7 @@ async function loadImages() {
     logo: "reference/ECOCO 品牌標誌.png",
     bottle: "reference/純瓶類.png",
     battery: "reference/純電池.png",
-    both: "reference/瓶類+電池.png",
+    both: "reference/" + encodeURIComponent("瓶類+電池.png"),
   };
 
   await Promise.all(Object.entries(entries).map(([key, src]) => loadImage(src).then((img) => {
@@ -121,6 +121,7 @@ async function loadImages() {
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
+    img.crossOrigin = "anonymous"; // 讓 canvas toBlob() 不因跨域汙染而失敗
     img.onload = () => resolve(img);
     img.onerror = reject;
     img.src = src;
@@ -350,16 +351,47 @@ function drawTypeIcon(ctx, type, cx, cy) {
     return;
   }
 
-  ctx.lineWidth = 9;
-  ctx.strokeStyle = type === "瓶類+電池" ? CARD.green : CARD.orange;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 49, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.fillStyle = CARD.orange;
-  ctx.fillRect(cx - 16, cy - 26, 24, 54);
-  if (type.includes("電池")) {
+  // Fallback：圖片未載入時手繪近似圖示
+  ctx.lineWidth = 10;
+  if (type === "瓶類+電池") {
+    const gap = 0.22; // 弧端留小缺口
+    // 橘色弧（逆時針：從 12 點過左側到 6 點）
+    ctx.strokeStyle = CARD.orange;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 46, Math.PI * 1.5 + gap, Math.PI * 0.5 - gap, true);
+    ctx.stroke();
+    // 綠色弧（逆時針：從 6 點過右側到 12 點）
+    ctx.strokeStyle = CARD.green;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 46, Math.PI * 0.5 + gap, Math.PI * 1.5 - gap, true);
+    ctx.stroke();
+    // 瓶身（左半）
+    ctx.fillStyle = CARD.orange;
+    ctx.fillRect(cx - 30, cy - 22, 18, 40);
+    ctx.fillRect(cx - 26, cy - 30, 10, 10);
+    // 電池（右半）
     ctx.fillStyle = CARD.green;
-    ctx.fillRect(cx + 12, cy - 24, 18, 48);
+    ctx.fillRect(cx + 10, cy - 22, 18, 40);
+    ctx.fillRect(cx + 15, cy - 28, 8, 8);
+    // 加號（中央白色）
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(cx - 2, cy - 11, 4, 22);
+    ctx.fillRect(cx - 11, cy - 2, 22, 4);
+  } else {
+    // 純瓶類 或 純電池
+    ctx.strokeStyle = type === "純電池" ? CARD.green : CARD.orange;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 46, 0, Math.PI * 2);
+    ctx.stroke();
+    if (type === "純電池") {
+      ctx.fillStyle = CARD.green;
+      ctx.fillRect(cx - 12, cy - 22, 24, 44);
+      ctx.fillRect(cx - 8, cy - 28, 16, 8);
+    } else {
+      ctx.fillStyle = CARD.orange;
+      ctx.fillRect(cx - 12, cy - 24, 22, 44);
+      ctx.fillRect(cx - 8, cy - 32, 14, 10);
+    }
   }
 }
 
