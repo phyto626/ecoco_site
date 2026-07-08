@@ -30,7 +30,6 @@ const SAMPLE_STATIONS = [
   name,
   address,
   type,
-  generatedAt: "",
 }));
 
 const CITY_ORDER = [
@@ -63,7 +62,7 @@ const els = {
   selectionSummary: document.querySelector("#selectionSummary"),
   pageSummary: document.querySelector("#pageSummary"),
   canvas: document.querySelector("#cardCanvas"),
-  selectPending: document.querySelector("#selectPending"),
+  selectAll: document.querySelector("#selectAll"),
   clearSelection: document.querySelector("#clearSelection"),
   downloadPng: document.querySelector("#downloadPng"),
   prevPage: document.querySelector("#prevPage"),
@@ -92,7 +91,7 @@ async function loadDistrictOrder() {
 }
 
 function wireEvents() {
-  els.selectPending.addEventListener("click", selectPendingStations);
+  els.selectAll.addEventListener("click", selectAllStations);
   els.clearSelection.addEventListener("click", () => {
     state.selectedIds.clear();
     renderAll();
@@ -148,7 +147,7 @@ function setStations(stations) {
   if (invalid.length) {
     setStatus(invalid[0], true);
   }
-  state.selectedIds = new Set(state.stations.filter((station) => !station.generatedAt).map((station) => station.id));
+  state.selectedIds = new Set(state.stations.map((station) => station.id));
   renderRegionFilter();
   renderAll();
 }
@@ -162,7 +161,6 @@ function normalizeStation(raw, index = 0) {
     name: stringValue(raw.name || raw["站點名稱"] || raw["站名"] || ""),
     address: stringValue(raw.address || raw["地址"] || ""),
     type: normalizeType(raw.type || raw["站點類型"] || raw["類型"] || ""),
-    generatedAt: stringValue(raw.generatedAt || raw["產出日期"] || raw["已產出日期"] || ""),
   };
 }
 
@@ -195,8 +193,8 @@ function validateStations(stations) {
   return errors;
 }
 
-function selectPendingStations() {
-  state.selectedIds = new Set(state.stations.filter((station) => !station.generatedAt).map((station) => station.id));
+function selectAllStations() {
+  state.selectedIds = new Set(state.stations.map((station) => station.id));
   renderAll();
 }
 
@@ -219,14 +217,13 @@ function renderStationList() {
   const stations = state.stations.filter((station) => !filter || station.regionTitle === filter);
   els.stationList.innerHTML = stations.map((station) => {
     const checked = state.selectedIds.has(station.id) ? "checked" : "";
-    const status = station.generatedAt ? `已產出 ${station.generatedAt}` : "未產出";
     return `
       <label class="station-item">
         <input type="checkbox" data-id="${escapeHtml(station.id)}" ${checked} />
         <span>
           <span class="station-name">${escapeHtml(station.name)}</span>
           <span class="station-address">${escapeHtml(station.address)}</span>
-          <span class="station-meta">${escapeHtml(station.regionTitle)} · ${escapeHtml(station.city)}${escapeHtml(station.district)} · ${escapeHtml(station.type)} · ${escapeHtml(status)}</span>
+          <span class="station-meta">${escapeHtml(station.regionTitle)} · ${escapeHtml(station.city)}${escapeHtml(station.district)} · ${escapeHtml(station.type)}</span>
         </span>
       </label>
     `;
@@ -450,9 +447,6 @@ async function downloadPngs() {
       const canvas = renderPageToCanvas(page);
       const blob = await canvasToBlob(canvas);
       await downloadBlob(blob, fileName(index + 1));
-      // 每頁成功後立即以該頁 ids 寫回，避免中途失敗漏寫
-      const pageIds = page.map((station) => station.id);
-      await markGenerated(pageIds);
       successCount += 1;
     }
     setStatus(`已下載 ${successCount} 張 PNG。`);
@@ -478,15 +472,10 @@ async function downloadZip() {
       files.push({
         name: fileName(index + 1),
         blob: await canvasToBlob(canvas),
-        ids: page.map((station) => station.id),
       });
     }
     const blob = await createZipBlob(files);
     await downloadBlob(blob, `${els.fileDate.value}_ECOCO站點公告.zip`);
-    // ZIP 打包下載後，逐頁寫回（ZIP 是整包，所以 render 全成功才會到這裡）
-    for (const file of files) {
-      await markGenerated(file.ids);
-    }
     setStatus(`已下載 ZIP，內含 ${state.pages.length} 張 PNG。`);
   } catch (error) {
     setStatus(`下載 ZIP 失敗：${error.message}`, true);
@@ -616,24 +605,6 @@ async function downloadBlob(blob, filename) {
   URL.revokeObjectURL(url);
 }
 
-// ids: 本次已成功產出的 station id 陣列（逐筆寫回，而非整批）
-async function markGenerated(ids) {
-  if (!ids || !ids.length) return;
-  try {
-    const response = await fetch(APPS_SCRIPT_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        action: "markGenerated",
-        generatedAt: formatDate(new Date()),
-        ids: ids,
-      }),
-    });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  } catch (error) {
-    setStatus(`圖片已產出，但寫回 Sheet 失敗（ids: ${ids.join(",")}）：${error.message}`, true);
-  }
-}
 
 function fileName(pageNumber) {
   const date = els.fileDate.value.trim() || formatDate(new Date());
