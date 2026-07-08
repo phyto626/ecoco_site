@@ -1,0 +1,92 @@
+[
+  {
+    "id": "sample-001",
+    "regionTitle": "新北/臺北/苗栗/台中地區",
+    "city": "新北市",
+    "district": "永和區",
+    "name": "中華電信永和服務中心站",
+    "address": "新北市永和區國光路8號",
+    "type": "瓶類+電池",
+    "generatedAt": ""
+  },
+  {
+    "id": "sample-002",
+    "regionTitle": "新北/臺北/苗栗/台中地區",
+    "city": "臺北市",
+    "district": "中山區",
+    "name": "全聯福利中心總部大樓站",
+    "address": "臺北市中山區敬業四路33號B1",
+    "type": "純瓶類",
+    "generatedAt": ""
+  },
+  {
+    "id": "sample-003",
+    "regionTitle": "新北/臺北/苗栗/台中地區",
+    "city": "苗栗縣",
+    "district": "頭屋鄉",
+    "name": "頭屋明德社區站",
+    "address": "苗栗縣頭屋鄉明德路81號",
+    "type": "瓶類+電池",
+    "generatedAt": ""
+  },
+  {
+    "id": "sample-004",
+    "regionTitle": "新北/臺北/苗栗/台中地區",
+    "city": "苗栗縣",
+    "district": "苑裡鎮",
+    "name": "全聯福利中心苑裡世界店站",
+    "address": "苗栗縣苑裡鎮世界路一段91之13號",
+    "type": "純瓶類",
+    "generatedAt": ""
+  },
+  {
+    "id": "sample-005",
+    "regionTitle": "新北/臺北/苗栗/台中地區",
+    "city": "臺中市",
+    "district": "北區",
+    "name": "全聯福利中心天津店站",
+    "address": "臺中市北區天津路二段171號",
+    "type": "純瓶類",
+    "generatedAt": ""
+  },
+  {
+    "id": "sample-006",
+    "regionTitle": "新北/臺北/苗栗/台中地區",
+    "city": "臺中市",
+    "district": "北屯區",
+    "name": "全聯福利中心台中軍太店站",
+    "address": "臺中市北屯區軍功路一段183號",
+    "type": "純瓶類",
+    "generatedAt": ""
+  },
+  {
+    "id": "sample-007",
+    "regionTitle": "臺中/彰化/臺南地區",
+    "city": "臺中市",
+    "district": "烏日區",
+    "name": "全聯福利中心烏日公園店站",
+    "address": "臺中市烏日區公園路52號",
+    "type": "純瓶類",
+    "generatedAt": ""
+  },
+  {
+    "id": "sample-008",
+    "regionTitle": "臺中/彰化/臺南地區",
+    "city": "彰化縣",
+    "district": "員林市",
+    "name": "員林基督教醫院站",
+    "address": "彰化縣員林市莒光路456號",
+    "type": "瓶類+電池",
+    "generatedAt": ""
+  },
+  {
+    "id": "sample-009",
+    "regionTitle": "臺中/彰化/臺南地區",
+    "city": "臺南市",
+    "district": "柳營區",
+    "name": "臺南市柳營區公所站",
+    "address": "臺南市柳營區柳營路二段59號",
+    "type": "瓶類+電池",
+    "generatedAt": ""
+  }
+]
