@@ -93,13 +93,18 @@ async function loadDistrictOrder() {
 function wireEvents() {
   els.selectAll.addEventListener("click", selectAllStations);
   els.clearSelection.addEventListener("click", () => {
-    state.selectedIds.clear();
+    const filter = els.regionFilter.value;
+    const visibleStations = state.stations.filter((station) => !filter || station.regionTitle === filter);
+    visibleStations.forEach((station) => state.selectedIds.delete(station.id));
     renderAll();
   });
   els.downloadPng.addEventListener("click", downloadPngs);
   els.prevPage.addEventListener("click", () => setPage(state.currentPage - 1));
   els.nextPage.addEventListener("click", () => setPage(state.currentPage + 1));
-  els.regionFilter.addEventListener("change", renderStationList);
+  els.regionFilter.addEventListener("change", () => {
+    renderAll();
+    setPage(0);
+  });
 }
 
 async function loadImages() {
@@ -194,7 +199,9 @@ function validateStations(stations) {
 }
 
 function selectAllStations() {
-  state.selectedIds = new Set(state.stations.map((station) => station.id));
+  const filter = els.regionFilter.value;
+  const visibleStations = state.stations.filter((station) => !filter || station.regionTitle === filter);
+  visibleStations.forEach((station) => state.selectedIds.add(station.id));
   renderAll();
 }
 
@@ -239,17 +246,19 @@ function renderStationList() {
       renderWarnings();
     });
   });
-
-  els.selectionSummary.textContent = `${state.selectedIds.size} 筆已勾選`;
 }
 
 function buildPages() {
-  const selected = sortStations(state.stations.filter((station) => state.selectedIds.has(station.id)));
+  const filter = els.regionFilter.value;
+  const visibleSelected = state.stations.filter((station) => 
+    state.selectedIds.has(station.id) && (!filter || station.regionTitle === filter)
+  );
+  const selected = sortStations(visibleSelected);
   state.pages = [];
   for (let index = 0; index < selected.length; index += 6) {
     state.pages.push(selected.slice(index, index + 6));
   }
-  els.selectionSummary.textContent = `${state.selectedIds.size} 筆已勾選`;
+  els.selectionSummary.textContent = `此區已勾選 ${visibleSelected.length} 筆 (總共 ${state.selectedIds.size} 筆)`;
 }
 
 function sortStations(stations) {
